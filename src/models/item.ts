@@ -1,4 +1,4 @@
-import { ItemCondition, ItemStatus } from '@/constants/item';
+import { ItemCondition, ItemStatus, type ValidityDays } from '@/constants/item';
 
 export interface Item {
   id: string;
@@ -11,8 +11,11 @@ export interface Item {
   status: ItemStatus;
   location: string;
   created_at: string;
+  validity_days: ValidityDays;
+  expires_at: string;
 }
 
-export type ItemDraft = Omit<Item, 'id' | 'status' | 'created_at'> & {
+export type ItemDraft = Omit<Item, 'id' | 'status' | 'created_at' | 'expires_at'> & {
   status?: ItemStatus;
+  expires_at?: string;
 };

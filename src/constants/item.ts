@@ -2,6 +2,7 @@ export enum ItemStatus {
   AVAILABLE = 'available',
   EXCHANGED = 'exchanged',
   OFFLINE = 'offline',
+  EXPIRED = 'expired',
 }
 
 export enum ItemCondition {
@@ -11,10 +12,21 @@ export enum ItemCondition {
   WORN = 'worn',
 }
 
+export const VALIDITY_OPTIONS = [
+  { label: '7 天', value: 7 },
+  { label: '15 天', value: 15 },
+  { label: '30 天', value: 30 },
+] as const;
+
+export type ValidityDays = (typeof VALIDITY_OPTIONS)[number]['value'];
+
+export const DEFAULT_VALIDITY_DAYS: ValidityDays = 15;
+
 export const ITEM_STATUS_OPTIONS = [
   { label: '可交换', value: ItemStatus.AVAILABLE },
   { label: '已交换', value: ItemStatus.EXCHANGED },
   { label: '已下架', value: ItemStatus.OFFLINE },
+  { label: '已过期', value: ItemStatus.EXPIRED },
 ];
 
 export const ITEM_CONDITION_OPTIONS = [

@@ -9,6 +9,13 @@
           <span class="status-pill" :class="statusToneClass(item.status)">
             {{ formatItemStatus(item.status) }}
           </span>
+          <span
+            v-if="formatRemainingDays(item)"
+            class="remaining-days"
+            :class="remainingDaysToneClass(item)"
+          >
+            {{ formatRemainingDays(item) }}
+          </span>
         </div>
         <h1>{{ item.title }}</h1>
         <p>{{ item.description }}</p>
@@ -24,6 +31,14 @@
           <div>
             <dt>发布时间</dt>
             <dd>{{ formatDate(item.created_at) }}</dd>
+          </div>
+          <div>
+            <dt>有效期</dt>
+            <dd>{{ item.validity_days }} 天</dd>
+          </div>
+          <div>
+            <dt>到期时间</dt>
+            <dd>{{ formatDate(item.expires_at) }}</dd>
           </div>
         </dl>
         <UserBrief v-if="owner" :user="owner" />
@@ -46,9 +61,23 @@
             发起交换
           </button>
         </div>
-        <button v-else-if="item.status === ItemStatus.AVAILABLE" class="secondary-button" type="button" @click="offlineItem">
-          下架这件物品
-        </button>
+        <div v-else class="owner-actions">
+          <button v-if="item.status === ItemStatus.AVAILABLE" class="secondary-button" type="button" @click="offlineItem">
+            下架这件物品
+          </button>
+          <div v-if="item.status === ItemStatus.EXPIRED" class="renew-box">
+            <label>
+              重新上架有效期
+              <select v-model="renewValidity">
+                <option v-for="option in VALIDITY_OPTIONS" :key="option.value" :value="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </label>
+            <button class="primary-button" type="button" @click="renewItem">重新上架</button>
+            <button class="danger-button" type="button" @click="deleteItem">删除物品</button>
+          </div>
+        </div>
       </article>
     </div>
   </section>
@@ -63,11 +92,19 @@ import EmptyState from '@/components/common/EmptyState.vue';
 import ItemImageGallery from '@/components/common/ItemImageGallery.vue';
 import UserBrief from '@/components/common/UserBrief.vue';
 import { ExchangeStatus } from '@/constants/exchange';
-import { ItemStatus } from '@/constants/item';
+import { DEFAULT_VALIDITY_DAYS, ItemStatus, VALIDITY_OPTIONS, type ValidityDays } from '@/constants/item';
+import { FORM_MESSAGES } from '@/constants/messages';
 import { useAuthStore } from '@/stores/authStore';
 import { useExchangeStore } from '@/stores/exchangeStore';
 import { useItemStore } from '@/stores/itemStore';
-import { formatCondition, formatDate, formatItemStatus, statusToneClass } from '@/utils/formatters';
+import {
+  formatCondition,
+  formatDate,
+  formatItemStatus,
+  formatRemainingDays,
+  remainingDaysToneClass,
+  statusToneClass,
+} from '@/utils/formatters';
 import { message } from '@/utils/message';
 
 const route = useRoute();
@@ -83,6 +120,7 @@ const ownAvailableItems = computed(() =>
 );
 const selectedItemId = ref('');
 const messageText = ref('我想用这件闲置与你交换，可以沟通时间和地点。');
+const renewValidity = ref<ValidityDays>(DEFAULT_VALIDITY_DAYS);
 
 const requestExchange = async () => {
   if (!authStore.currentUser || !item.value || !owner.value) return;
@@ -104,5 +142,20 @@ const requestExchange = async () => {
 const offlineItem = async () => {
   if (!item.value) return;
   await itemStore.offline(item.value.id);
+};
+
+const renewItem = async () => {
+  if (!item.value) return;
+  const confirmed = window.confirm(FORM_MESSAGES.renewConfirm);
+  if (!confirmed) return;
+  await itemStore.renew(item.value.id, renewValidity.value);
+};
+
+const deleteItem = async () => {
+  if (!item.value) return;
+  const confirmed = window.confirm(FORM_MESSAGES.deleteConfirm);
+  if (!confirmed) return;
+  await itemStore.remove(item.value.id);
+  window.location.href = '/profile';
 };
 </script>

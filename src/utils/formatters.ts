@@ -2,15 +2,43 @@ import dayjs from 'dayjs';
 
 import { ExchangeStatus } from '@/constants/exchange';
 import { ItemCondition, ItemStatus } from '@/constants/item';
+import type { Item } from '@/models/item';
 import { STATUS_MESSAGE_MAP } from '@/constants/messages';
 
 export const formatDate = (date: string) => dayjs(date).format('YYYY-MM-DD HH:mm');
+
+export const getRemainingDays = (expiresAt: string): number => {
+  const now = dayjs();
+  const expire = dayjs(expiresAt);
+  const diff = expire.diff(now, 'day', true);
+  return Math.ceil(diff);
+};
+
+export const formatRemainingDays = (item: Item): string => {
+  if (item.status === ItemStatus.EXPIRED) return '已过期';
+  if (item.status !== ItemStatus.AVAILABLE) return '';
+  const days = getRemainingDays(item.expires_at);
+  if (days <= 0) return '已过期';
+  if (days <= 1) return '即将过期';
+  if (days <= 3) return `剩 ${days} 天 · 临近`;
+  return `剩 ${days} 天`;
+};
+
+export const remainingDaysToneClass = (item: Item): string => {
+  if (item.status === ItemStatus.EXPIRED) return 'status-muted';
+  if (item.status !== ItemStatus.AVAILABLE) return '';
+  const days = getRemainingDays(item.expires_at);
+  if (days <= 1) return 'status-danger';
+  if (days <= 3) return 'status-warn';
+  return 'status-ok';
+};
 
 export const formatItemStatus = (status: ItemStatus) => {
   const map: Record<ItemStatus, string> = {
     [ItemStatus.AVAILABLE]: '可交换',
     [ItemStatus.EXCHANGED]: '已交换',
     [ItemStatus.OFFLINE]: '已下架',
+    [ItemStatus.EXPIRED]: '已过期',
   };
   return map[status];
 };
@@ -46,6 +74,7 @@ export const statusToneClass = (status: ItemStatus | ExchangeStatus) => {
   if (status === ItemStatus.AVAILABLE || status === ExchangeStatus.ACCEPTED) return 'status-good';
   if (status === ItemStatus.OFFLINE || status === ExchangeStatus.REJECTED) return 'status-muted';
   if (status === ItemStatus.EXCHANGED || status === ExchangeStatus.COMPLETED) return 'status-done';
+  if (status === ItemStatus.EXPIRED) return 'status-muted';
   return 'status-wait';
 };
 

@@ -1,7 +1,22 @@
-import { ItemCondition, ItemStatus } from '@/constants/item';
+import { DEFAULT_VALIDITY_DAYS, ItemCondition, ItemStatus, type ValidityDays } from '@/constants/item';
 import type { Item, ItemDraft } from '@/models/item';
 
 import { storage, STORAGE_KEYS } from '@/utils/storage';
+
+const addDays = (date: Date, days: number) => {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+};
+
+const computeExpiresAt = (createdAt: string, validityDays: ValidityDays) =>
+  addDays(new Date(createdAt), validityDays).toISOString();
+
+const isItemExpired = (item: Item) => {
+  if (item.status === ItemStatus.EXPIRED) return true;
+  if (item.status !== ItemStatus.AVAILABLE) return false;
+  return new Date(item.expires_at) <= new Date();
+};
 
 const seedItems: Item[] = [
   {
@@ -15,6 +30,8 @@ const seedItems: Item[] = [
     status: ItemStatus.AVAILABLE,
     location: '杭州 · 西湖',
     created_at: new Date().toISOString(),
+    validity_days: 15,
+    expires_at: computeExpiresAt(new Date().toISOString(), 15),
   },
   {
     id: 'item_books',
@@ -27,6 +44,8 @@ const seedItems: Item[] = [
     status: ItemStatus.AVAILABLE,
     location: '苏州 · 工业园',
     created_at: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
+    validity_days: 30,
+    expires_at: computeExpiresAt(new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(), 30),
   },
   {
     id: 'item_chair',
@@ -39,6 +58,8 @@ const seedItems: Item[] = [
     status: ItemStatus.AVAILABLE,
     location: '上海 · 徐汇',
     created_at: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+    validity_days: 7,
+    expires_at: computeExpiresAt(new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(), 7),
   },
   {
     id: 'item_lamp',
@@ -51,15 +72,42 @@ const seedItems: Item[] = [
     status: ItemStatus.EXCHANGED,
     location: '杭州 · 西湖',
     created_at: new Date(Date.now() - 1000 * 60 * 60 * 90).toISOString(),
+    validity_days: 15,
+    expires_at: computeExpiresAt(new Date(Date.now() - 1000 * 60 * 60 * 90).toISOString(), 15),
   },
 ];
 
 export const itemApi = {
   async list(): Promise<Item[]> {
-    const items = await storage.get<Item[]>(STORAGE_KEYS.items, []);
-    if (items.length) return items;
-    await storage.set(STORAGE_KEYS.items, seedItems);
-    return seedItems;
+    let items = await storage.get<Item[]>(STORAGE_KEYS.items, []);
+    if (!items.length) {
+      await storage.set(STORAGE_KEYS.items, seedItems);
+      items = seedItems;
+    }
+    let hasExpired = false;
+    const processed = items.map((item) => {
+      if (!item.validity_days) {
+        const migrated: Item = {
+          ...item,
+          validity_days: DEFAULT_VALIDITY_DAYS,
+          expires_at: computeExpiresAt(item.created_at, DEFAULT_VALIDITY_DAYS),
+        };
+        hasExpired = hasExpired || isItemExpired(migrated);
+        if (isItemExpired(migrated)) {
+          migrated.status = ItemStatus.EXPIRED;
+        }
+        return migrated;
+      }
+      if (isItemExpired(item)) {
+        hasExpired = true;
+        return { ...item, status: ItemStatus.EXPIRED };
+      }
+      return item;
+    });
+    if (hasExpired) {
+      await storage.set(STORAGE_KEYS.items, processed);
+    }
+    return processed;
   },
 
   async detail(id: string): Promise<Item | undefined> {
@@ -69,11 +117,15 @@ export const itemApi = {
 
   async create(draft: ItemDraft): Promise<Item> {
     const items = await this.list();
+    const createdAt = new Date().toISOString();
+    const validityDays = draft.validity_days ?? DEFAULT_VALIDITY_DAYS;
     const nextItem: Item = {
       ...draft,
       id: storage.createId('item'),
       status: draft.status ?? ItemStatus.AVAILABLE,
-      created_at: new Date().toISOString(),
+      created_at: createdAt,
+      validity_days: validityDays,
+      expires_at: draft.expires_at ?? computeExpiresAt(createdAt, validityDays),
     };
     await storage.set(STORAGE_KEYS.items, [nextItem, ...items]);
     return nextItem;
@@ -84,6 +136,9 @@ export const itemApi = {
     const current = items.find((item) => item.id === id);
     if (!current) throw new Error('物品不存在');
     const nextItem = { ...current, ...patch };
+    if (patch.validity_days && !patch.expires_at) {
+      nextItem.expires_at = computeExpiresAt(nextItem.created_at, patch.validity_days);
+    }
     await storage.set(
       STORAGE_KEYS.items,
       items.map((item) => (item.id === id ? nextItem : item)),
@@ -93,5 +148,31 @@ export const itemApi = {
 
   async setStatus(id: string, status: ItemStatus): Promise<Item> {
     return this.update(id, { status });
+  },
+
+  async renew(id: string, validityDays: ValidityDays): Promise<Item> {
+    const items = await this.list();
+    const current = items.find((item) => item.id === id);
+    if (!current) throw new Error('物品不存在');
+    const renewed: Item = {
+      ...current,
+      status: ItemStatus.AVAILABLE,
+      validity_days: validityDays,
+      created_at: new Date().toISOString(),
+      expires_at: computeExpiresAt(new Date().toISOString(), validityDays),
+    };
+    await storage.set(
+      STORAGE_KEYS.items,
+      items.map((item) => (item.id === id ? renewed : item)),
+    );
+    return renewed;
+  },
+
+  async delete(id: string): Promise<void> {
+    const items = await this.list();
+    await storage.set(
+      STORAGE_KEYS.items,
+      items.filter((item) => item.id !== id),
+    );
   },
 };

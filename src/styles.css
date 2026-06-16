@@ -670,3 +670,255 @@ textarea {
     min-height: 280px;
   }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.validity-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.validity-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 88px;
+  padding: 10px 16px;
+  border: 1px solid var(--rs-border);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--rs-surface), transparent 10%);
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.validity-option span {
+  pointer-events: none;
+}
+
+.validity-option.active {
+  border-color: transparent;
+  background: var(--rs-primary);
+  color: var(--rs-surface);
+}
+
+@media (hover: hover) {
+  .validity-option:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.form-hint {
+  margin: 0;
+  color: color-mix(in oklch, var(--rs-text), transparent 40%);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.item-card__meta--secondary {
+  padding-top: 4px;
+  border-top: 1px dashed color-mix(in oklch, var(--rs-border), transparent 40%);
+}
+
+.remaining-days {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-ok {
+  background: color-mix(in oklch, #3f7c55, transparent 82%);
+  color: #2f7548;
+}
+
+.status-warn {
+  background: color-mix(in oklch, #d48836, transparent 78%);
+  color: #a86014;
+}
+
+.status-danger {
+  background: color-mix(in oklch, #c24949, transparent 78%);
+  color: #9a2f2f;
+}
+
+.danger-button {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: #c24949;
+  color: #fffaf0;
+  font-weight: 700;
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
+}
+
+.primary-button--sm,
+.danger-button--sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+@media (hover: hover) {
+  .danger-button:hover {
+    transform: translateY(-1px);
+    background: #a83a3a;
+  }
+}
+
+.owner-actions {
+  display: grid;
+  gap: 16px;
+}
+
+.renew-box {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--rs-primary), transparent 92%);
+  border: 1px dashed color-mix(in oklch, var(--rs-border), transparent 30%);
+}
+
+.renew-box > label {
+  margin: 0;
+}
+
+.renew-box .primary-button,
+.renew-box .danger-button {
+  justify-self: start;
+}
+
+.expired-items {
+  display: grid;
+  gap: 16px;
+}
+
+.section-header {
+  display: grid;
+  gap: 4px;
+}
+
+.section-header h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-subtitle {
+  margin: 0;
+  color: color-mix(in oklch, var(--rs-text), transparent 35%);
+  font-size: 0.9rem;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  padding: 0 8px;
+  background: #c24949;
+  color: #fffaf0;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.expired-list {
+  display: grid;
+  gap: 12px;
+}
+
+.expired-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid var(--rs-border);
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--rs-surface), transparent 2%);
+  box-shadow: 0 10px 24px rgb(42 50 33 / 6%);
+}
+
+.expired-card__link {
+  display: block;
+  min-width: 0;
+}
+
+.expired-card__body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.expired-card__title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expired-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: color-mix(in oklch, var(--rs-text), transparent 30%);
+  font-size: 0.85rem;
+}
+
+.expired-card__meta span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--rs-primary), transparent 88%);
+}
+
+.expired-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.renew-select {
+  min-width: 100px;
+  width: auto;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .expired-card {
+    grid-template-columns: 1fr;
+  }
+
+  .expired-card__actions {
+    justify-content: flex-start;
+    padding-top: 12px;
+    border-top: 1px dashed color-mix(in oklch, var(--rs-border), transparent 40%);
+  }
+}

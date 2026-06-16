@@ -29,6 +29,26 @@
         </select>
       </label>
       <label>
+        有效期
+        <div class="validity-options">
+          <label
+            v-for="option in VALIDITY_OPTIONS"
+            :key="option.value"
+            class="validity-option"
+            :class="{ active: form.validity_days === option.value }"
+          >
+            <input
+              type="radio"
+              :value="option.value"
+              v-model="form.validity_days"
+              class="visually-hidden"
+            />
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
+        <p class="form-hint">到期后物品自动下架，可在个人中心重新上架</p>
+      </label>
+      <label>
         交换地点
         <input v-model="form.location" placeholder="城市 · 区域" />
       </label>
@@ -45,7 +65,15 @@ import { useRouter } from 'vue-router';
 
 import CategoryFilter from '@/components/common/CategoryFilter.vue';
 import ImageUploader from '@/components/common/ImageUploader.vue';
-import { ITEM_CATEGORIES, ITEM_CONDITION_OPTIONS, ItemCondition, ItemStatus } from '@/constants/item';
+import {
+  DEFAULT_VALIDITY_DAYS,
+  ITEM_CATEGORIES,
+  ITEM_CONDITION_OPTIONS,
+  ItemCondition,
+  ItemStatus,
+  VALIDITY_OPTIONS,
+  type ValidityDays,
+} from '@/constants/item';
 import { PAGE_MESSAGES } from '@/constants/messages';
 import { useAuthStore } from '@/stores/authStore';
 import { useItemStore } from '@/stores/itemStore';
@@ -63,6 +91,7 @@ const form = reactive({
   images: [] as string[],
   location: authStore.currentUser?.location ?? '上海 · 徐汇',
   status: ItemStatus.AVAILABLE,
+  validity_days: DEFAULT_VALIDITY_DAYS as ValidityDays,
 });
 
 const submit = async () => {
@@ -76,6 +105,7 @@ const submit = async () => {
     images: form.images,
     location: form.location,
     status: ItemStatus.AVAILABLE,
+    validity_days: form.validity_days,
   });
   if (item) {
     await router.push(`/item/${item.id}`);

@@ -12,6 +12,15 @@
         <span>{{ item.location }}</span>
         <span>{{ formatCondition(item.condition) }}</span>
       </div>
+      <div class="item-card__meta item-card__meta--secondary">
+        <span
+          v-if="formatRemainingDays(item)"
+          class="remaining-days"
+          :class="remainingDaysToneClass(item)"
+        >
+          {{ formatRemainingDays(item) }}
+        </span>
+      </div>
       <div class="item-card__owner">
         <span v-if="owner">{{ owner.nickname }}</span>
         <span v-if="isMine" class="mine">我的</span>
@@ -28,7 +37,13 @@ import type { Item } from '@/models/item';
 import type { User } from '@/models/user';
 import { useAuthStore } from '@/stores/authStore';
 import { useThemeStore } from '@/stores/themeStore';
-import { formatCondition, formatItemStatus, statusToneClass } from '@/utils/formatters';
+import {
+  formatCondition,
+  formatItemStatus,
+  formatRemainingDays,
+  remainingDaysToneClass,
+  statusToneClass,
+} from '@/utils/formatters';
 
 import ItemImageGallery from './ItemImageGallery.vue';
 
